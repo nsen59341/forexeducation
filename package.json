@@ -1,0 +1,20 @@
+{
+  "name": "forexeducation",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node --import ./test/setup.mjs --test --test-concurrency=1 test/",
+    "ask": "node scripts/ask.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "27.23.1",
+    "supabase": "3.5.0"
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "sample": true,
+    "question": "How much is the course?",
+    "keywords": ["much", "price", "cost", "fee", "fees", "pay", "payment", "charge"],
+    "answer": "The course price will be written here by the organisation."
+  },
+  {
+    "sample": true,
+    "question": "Do I need experience?",
+    "keywords": ["experience", "beginner", "beginners", "knowledge", "background", "newbie"],
+    "answer": "What the organisation says about experience will be written here."
+  },
+  {
+    "sample": true,
+    "question": "How long is the course?",
+    "keywords": ["long", "duration", "weeks", "months", "hours", "length"],
+    "answer": "The course length will be written here by the organisation."
+  },
+  {
+    "sample": true,
+    "question": "Are the classes online?",
+    "keywords": ["online", "offline", "classroom", "zoom", "live", "recorded", "recording"],
+    "answer": "How the classes are held will be written here by the organisation."
+  },
+  {
+    "sample": true,
+    "question": "Will I get a certificate?",
+    "keywords": ["certificate", "certification", "certified", "diploma"],
+    "answer": "What the organisation says about certificates will be written here."
+  }
+]

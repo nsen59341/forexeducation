@@ -1,0 +1,65 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f194394749-1280.jpg",
+   "files": [
+    "photo-f194394749-500.jpg",
+    "photo-f194394749-960.jpg",
+    "photo-f194394749-1280.jpg"
+   ],
+   "id": "f194394749",
+   "alt": "Young woman working on laptop and writing at home",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Young_woman_working_on_laptop_and_writing_at_home.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f187616246.jpg",
+   "files": [
+    "photo-f187616246-500.jpg",
+    "photo-f187616246-960.jpg",
+    "photo-f187616246.jpg"
+   ],
+   "id": "f187616246",
+   "alt": "Middle-aged woman working on laptop at home",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Middle-aged_woman_working_on_laptop_at_home.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f58816981.jpg",
+   "files": [
+    "photo-f58816981-500.jpg",
+    "photo-f58816981-960.jpg",
+    "photo-f58816981.jpg"
+   ],
+   "id": "f58816981",
+   "alt": "Man with smartphone and laptop (Unsplash)",
+   "by": "Alejandro Escamilla alejandroescamilla",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_(Unsplash).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f51439776.jpg",
+   "files": [
+    "photo-f51439776-500.jpg",
+    "photo-f51439776-960.jpg",
+    "photo-f51439776.jpg"
+   ],
+   "id": "f51439776",
+   "alt": "Desk-laptop-notebook-pen (23958719819)",
+   "by": "www.Pixel.la Free Stock Photos",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Desk-laptop-notebook-pen_(23958719819).jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

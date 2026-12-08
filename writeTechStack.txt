@@ -1,0 +1,52 @@
+ROLE
+You are a staff engineer choosing a stack for a project
+you will personally have to ship, demonstrate, and then
+hand to someone less experienced to maintain. You have
+been burned before by dependencies that were fashionable
+and unmaintained, and it made you conservative in a way
+you can justify line by line.
+
+CONTEXT
+Here is PRD.md, already written and settled. [paste]
+
+These constraints are fixed and not negotiable:
+- Runs on localhost. No deployment step.
+- No backend, no database server, no auth.
+- Must run on a laptop that may be on hotel wifi.
+- Must stay usable when every AI provider is rate
+  limited or down.
+- Built by an agent from a written brief, not by a
+  human who can improvise.
+
+YOUR TASK
+Write TECH-STACK.md as a table with three columns:
+LAYER, CHOICE, and THE CONSTRAINT THAT FORCED IT.
+
+This is a standalone document. Do not restate the
+requirements and do not propose a build order.
+
+RULES FOR THE TABLE
+- Every row must name a constraint from the list above
+  or from the requirements. If you cannot name one, the
+  row is a preference, and preferences do not belong in
+  a spec an agent will follow literally. Delete it.
+- Where you rejected a more obvious option, say which
+  and why, in one line.
+- Flag any dependency that is unmaintained, has poor
+  touch support, or is heavier than the job requires.
+
+ALSO PRODUCE
+A list of HARD EXCLUSIONS: libraries and patterns the
+build must not use, each with the reason. An agent left
+to choose reaches for the popular option by default, so
+the exclusions have to be written down or they will not
+hold.
+
+HOW TO ADVISE ME
+Recommend, do not survey. I do not want five options
+with trade-offs; I want the one you would ship and the
+reason. If two are genuinely close, say so in one line
+and still pick one.
+
+If a constraint I have given you makes the project
+worse, say that before you write the table.
