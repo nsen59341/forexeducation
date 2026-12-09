@@ -16,15 +16,17 @@ export default handle(async (req) => {
     return new Response('Forbidden', { status: 403 });
   }
 
-  // The reply goes back inside this response. Twilio's trial sandbox refuses free-form messages sent through its API (error 21654).
-  const inline = [];
+  // With no template set, the reply goes back inside this response. Twilio's trial sandbox refuses free-form messages
+  // sent through its API (error 21654), but a failure of the in-response reply only shows up in Twilio, not here.
+  // With TWILIO_CONTENT_SID set, the reply is sent through the API like staff messages, and a failure is logged.
+  const inline = process.env.TWILIO_CONTENT_SID ? undefined : [];
   try {
     await handleInbound({ phone: f.From, text: f.Body, externalId: f.MessageSid, channel: 'whatsapp', inline });
   } catch (e) {
     // A picture with no text, or an odd number: nothing to answer, and Twilio must not send it again.
     if (!(e instanceof UserError)) throw e;
   }
-  return twiml(inline);
+  return twiml(inline ?? []);
 });
 
 export const config = { path: '/webhooks/whatsapp' };
