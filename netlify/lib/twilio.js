@@ -23,5 +23,9 @@ export async function sendWhatsApp(to, text) {
     headers: { Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString('base64')}`, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ From: whatsapp(from), To: whatsapp(to), Body: text }),
   });
-  if (!res.ok) throw new Error(`Twilio send failed with status ${res.status}`);
+  if (!res.ok) {
+    // Twilio's error code says why (twilio.com/docs/api/errors/<code>). Its message can contain phone numbers, so only the code is kept.
+    const { code } = await res.json().catch(() => ({}));
+    throw new Error(`Twilio send failed with status ${res.status}, error code ${code ?? 'unknown'}`);
+  }
 }
