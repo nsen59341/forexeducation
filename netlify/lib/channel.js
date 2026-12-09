@@ -5,7 +5,8 @@ export const REASONS = ['first_reply', 'answer', 'booking_link_after_yes', 'conf
 const ONLY_WHEN_LEAD_WROTE = ['first_reply', 'answer'];
 
 // The one way a message leaves the app. Every message is stored, whatever the channel.
-export async function send({ lead, text, reason, inboundMessageId }) {
+// `inline` (an array) is passed by the WhatsApp webhook: the text is put in it to go back in Twilio's own response, not through the API.
+export async function send({ lead, text, reason, inboundMessageId, inline }) {
   if (!REASONS.includes(reason)) throw new Error(`Message reason not allowed: ${reason}`);
   if (ONLY_WHEN_LEAD_WROTE.includes(reason) && !inboundMessageId) {
     throw new Error(`${reason} can only be sent in reply to a message the lead just sent`);
@@ -13,7 +14,9 @@ export async function send({ lead, text, reason, inboundMessageId }) {
 
   // CHANNEL=sim delivers nothing. The message is only stored, and the simulated chat page shows it.
   const channel = process.env.CHANNEL === 'twilio' ? 'whatsapp' : 'sim';
-  if (channel === 'whatsapp') {
+  if (channel === 'whatsapp' && inline) {
+    inline.push(text);
+  } else if (channel === 'whatsapp') {
     try {
       await sendWhatsApp(lead.phone, text);
     } catch (e) {

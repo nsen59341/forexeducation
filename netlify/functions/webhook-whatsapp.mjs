@@ -2,7 +2,8 @@ import { formData, handle, notFound, UserError } from '../lib/http.js';
 import { handleInbound } from '../lib/inbound.js';
 import { validSignature } from '../lib/twilio.js';
 
-const EMPTY_REPLY = () => new Response('<Response/>', { status: 200, headers: { 'Content-Type': 'text/xml' } });
+const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const twiml = (texts) => new Response(`<Response>${texts.map((t) => `<Message>${xml(t)}</Message>`).join('')}</Response>`, { status: 200, headers: { 'Content-Type': 'text/xml' } });
 
 // Twilio posts here when a lead writes to the sandbox number.
 export default handle(async (req) => {
@@ -15,13 +16,15 @@ export default handle(async (req) => {
     return new Response('Forbidden', { status: 403 });
   }
 
+  // The reply goes back inside this response. Twilio's trial sandbox refuses free-form messages sent through its API (error 21654).
+  const inline = [];
   try {
-    await handleInbound({ phone: f.From, text: f.Body, externalId: f.MessageSid, channel: 'whatsapp' });
+    await handleInbound({ phone: f.From, text: f.Body, externalId: f.MessageSid, channel: 'whatsapp', inline });
   } catch (e) {
     // A picture with no text, or an odd number: nothing to answer, and Twilio must not send it again.
     if (!(e instanceof UserError)) throw e;
   }
-  return EMPTY_REPLY();
+  return twiml(inline);
 });
 
 export const config = { path: '/webhooks/whatsapp' };

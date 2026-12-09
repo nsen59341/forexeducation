@@ -69,46 +69,52 @@ test('a request with a bad or missing signature is refused and stores nothing', 
   mock.restoreAll();
 });
 
-test('a message gets one reply through Twilio and is stored with its MessageSid', async () => {
+test('a message gets one reply, inside the response to Twilio, and is stored with its MessageSid', async () => {
   const sent = fakeTwilio();
   const res = await post({ From: 'whatsapp:+919800000011', Body: 'Hi', MessageSid: 'SM-1' });
   assert.equal(res.status, 200);
-  assert.equal(await res.text(), '<Response/>');
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].body.get('To'), 'whatsapp:+919800000011');
-  assert.equal(sent[0].body.get('From'), 'whatsapp:+14155238886');
-  assert.ok(sent[0].url.includes('/Accounts/ACtest/Messages.json') && sent[0].auth.startsWith('Basic '));
+  const xml = await res.text();
+  assert.equal(xml.match(/<Message>/g).length, 1);
+  assert.ok(xml.startsWith('<Response><Message>Hi! Welcome'));
+  assert.equal(sent.length, 0);
   const { messages } = await messagesOf('+919800000011');
   assert.deepEqual(messages.map((m) => [m.direction, m.channel, m.external_id]), [['in', 'whatsapp', 'SM-1'], ['out', 'whatsapp', null]]);
   mock.restoreAll();
 });
 
 test('the same MessageSid delivered twice gives one reply', async () => {
-  const sent = fakeTwilio();
   const form = { From: 'whatsapp:+919800000012', Body: 'Hi', MessageSid: 'SM-dup' };
-  assert.equal((await post(form)).status, 200);
-  assert.equal((await post(form)).status, 200);
-  assert.equal(sent.length, 1);
+  assert.ok((await (await post(form)).text()).includes('<Message>'));
+  assert.equal(await (await post(form)).text(), '<Response></Response>');
   const { messages } = await messagesOf('+919800000012');
   assert.equal(messages.length, 2);
-  mock.restoreAll();
-});
-
-test('a failed send marks the lead needs_help, stores no reply, and still answers Twilio with success', async () => {
-  fakeTwilio(500);
-  const res = await post({ From: 'whatsapp:+919800000013', Body: 'Hi', MessageSid: 'SM-fail' });
-  assert.equal(res.status, 200);
-  const { lead, messages } = await messagesOf('+919800000013');
-  assert.equal(lead.needs_help, true);
-  assert.deepEqual(messages.map((m) => m.direction), ['in']);
-  mock.restoreAll();
 });
 
 test('a message with no text is ignored with a success answer', async () => {
-  const sent = fakeTwilio();
   const res = await post({ From: 'whatsapp:+919800000014', Body: '', MessageSid: 'SM-pic' });
   assert.equal(res.status, 200);
-  assert.equal(sent.length, 0);
+  assert.equal(await res.text(), '<Response></Response>');
+});
+
+test('with TWILIO_CONTENT_SID set, a staff message is sent as a template with the text in variable 1', async () => {
+  const sent = fakeTwilio();
+  process.env.TWILIO_CONTENT_SID = 'HXtest';
+  const lead = await makeLead('+919800000016');
+  await send({ lead, text: 'Your call is confirmed.', reason: 'confirmed' });
+  delete process.env.TWILIO_CONTENT_SID;
+  assert.equal(sent[0].body.get('ContentSid'), 'HXtest');
+  assert.deepEqual(JSON.parse(sent[0].body.get('ContentVariables')), { 1: 'Your call is confirmed.' });
+  assert.equal(sent[0].body.get('Body'), null);
+  mock.restoreAll();
+});
+
+test('a failed send marks the lead needs_help and stores no reply', async () => {
+  fakeTwilio(400);
+  const lead = await makeLead('+919800000013');
+  await send({ lead, text: 'Your call is confirmed.', reason: 'confirmed' });
+  const { lead: after, messages } = await messagesOf('+919800000013');
+  assert.equal(after.needs_help, true);
+  assert.equal(messages.length, 0);
   mock.restoreAll();
 });
 

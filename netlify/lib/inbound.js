@@ -15,7 +15,7 @@ async function findOrCreateLead(phone) {
 }
 
 // A lead wrote to us. Store it, and reply like a simple chatbot: greet, answer, or offer the booking link.
-export async function handleInbound({ phone: rawPhone, text, externalId = null, channel = 'sim' }) {
+export async function handleInbound({ phone: rawPhone, text, externalId = null, channel = 'sim', inline }) {
   const phone = normalisePhone(rawPhone);
   if (!phone) throw new UserError('That phone number does not look right. Please check it and try again.');
   const body = String(text ?? '').trim();
@@ -52,6 +52,6 @@ export async function handleInbound({ phone: rawPhone, text, externalId = null, 
     unknown: `Sorry, I do not have an answer for that. ${HANDOFF}\n\nYou can also pick a time for a call with our team here: ${link}`,
   }[intent.kind];
 
-  await send({ lead, text: reply, reason: isFirst ? 'first_reply' : 'answer', inboundMessageId: inbound.id });
+  await send({ lead, text: reply, reason: isFirst ? 'first_reply' : 'answer', inboundMessageId: inbound.id, inline });
   return { lead, duplicate: false };
 }
