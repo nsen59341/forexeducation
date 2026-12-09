@@ -21,3 +21,8 @@
 - **Problem:** the repo had `.agents/skills/design-taste-frontend` installed (`skills-lock.json`) but it was never invoked. Pages used a hand-written stylesheet.
 - **Fix:** ran the skill for the landing page (kind: service). Result: `public/index.html` built from the kit in `public/assets`, palette swap-pastels, Schibsted Grotesk served locally from `public/assets/fonts`, two stand-in photographs from Wikimedia Commons with `public/credits.html`, and `GATE: PASS`. The app pages keep `public/app.css`, rebuilt on the same palette, font and radius. `netlify/functions/index.mjs` was deleted (`/` is now the static page); `test/landing.test.mjs` reads the file. TECH-STACK.md and BUILD-BRIEF.md were updated.
 - **Things the checks flagged and how they were fixed:** photographs blown up (a `sizes` attribute chose a too small file), the nav overflowing at 390px (added the phone action bar), the hero lacking a hard fact (added "under 1 minute"), a section colliding at 320px (a `--hm: 2` rule for the narrowest phones), the footer 32px too tall at 390px (`g2m`).
+
+## "Missing or invalid environment variables: CHANNEL" after setting `CHANNEL=twilio`
+- **Error:** every page showed "Something is not set up yet" and the log said `Missing or invalid environment variables: CHANNEL`.
+- **Cause:** `.env` had `CHANNEL=twilio`, but `netlify/lib/env.js` only accepts `sim` until Step 10 adds the Twilio channel, so the value was rejected.
+- **Fix:** set `CHANNEL=sim` in `.env` and restart `netlify dev`. Add `twilio` to `CHANNELS` in `env.js` when Step 10 is built.

@@ -1,4 +1,5 @@
 import { db } from './db.js';
+import { sendWhatsApp } from './twilio.js';
 
 export const REASONS = ['first_reply', 'answer', 'booking_link_after_yes', 'confirmed', 'ask_to_move'];
 const ONLY_WHEN_LEAD_WROTE = ['first_reply', 'answer'];
@@ -11,10 +12,22 @@ export async function send({ lead, text, reason, inboundMessageId }) {
   }
 
   // CHANNEL=sim delivers nothing. The message is only stored, and the simulated chat page shows it.
+  const channel = process.env.CHANNEL === 'twilio' ? 'whatsapp' : 'sim';
+  if (channel === 'whatsapp') {
+    try {
+      await sendWhatsApp(lead.phone, text);
+    } catch (e) {
+      // No retry. Staff see the lead as needing help, and nothing is stored because nothing was sent.
+      console.error('WhatsApp send failed for lead', lead.id, e?.message);
+      await db().from('leads').update({ needs_help: true }).eq('id', lead.id);
+      return;
+    }
+  }
+
   const { error } = await db().from('messages').insert({
     lead_id: lead.id,
     direction: 'out',
-    channel: 'sim',
+    channel,
     reason,
     body: text,
   });
