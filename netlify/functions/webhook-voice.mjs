@@ -46,7 +46,9 @@ export default handle(async (req) => {
   const givenNumber = yes ? linkNumber(call.extracted_data) : null;
   const phone = givenNumber ?? normalisePhone(call.user_number);
   if (!phone || typeof call.id !== 'string') {
-    console.error('Voice call stored nothing: no usable number, execution', call.id);
+    // Names only, never values: what Bolna called each extraction, and whether it answered yes.
+    const names = Object.entries(call.extracted_data ?? {}).map(([category, items]) => `${category}: ${Object.keys(items ?? {}).join(' | ')}`);
+    console.error('Voice call stored nothing: no usable number, execution', call.id, `wantsLink=${yes}`, `extractions=[${names.join('; ')}]`);
     return ok();
   }
 
