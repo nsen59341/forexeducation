@@ -51,6 +51,7 @@ async function leadDetails(id) {
   const { data: lead } = await db().from('leads').select('id, name, phone, needs_help, bookings(slot_start, previous_slot_start, status)').eq('id', id).maybeSingle();
   if (!lead) return notFound();
   const { data: messages } = await db().from('messages').select('direction, body, created_at').eq('lead_id', id).order('created_at');
+  const { data: calls } = await db().from('calls').select('summary, raw, created_at').eq('lead_id', id).order('created_at');
   const b = one(lead.bookings);
 
   return page(html`
@@ -65,6 +66,10 @@ async function leadDetails(id) {
       ${b?.status === 'booked' ? html`<form method="post" action="/staff/leads/${lead.id}/confirm"><button class="btn" type="submit">Confirm</button></form>` : ''}
       ${b?.status === 'booked' || b?.status === 'confirmed' ? html`<form method="post" action="/staff/leads/${lead.id}/move"><button class="btn secondary" type="submit">Ask to move</button></form>` : ''}
     </div>
+    ${calls?.length
+      ? html`<h2 style="margin-top: 32px">Phone calls</h2>
+        ${calls.map((c) => html`<div class="panel" style="margin-bottom: 12px"><div class="muted">${fullLabel(c.created_at)}</div><p>${c.summary ?? 'No summary.'}</p>${typeof c.raw?.transcript === 'string' && c.raw.transcript ? html`<div class="muted" style="white-space: pre-wrap">${c.raw.transcript}</div>` : ''}</div>`)}`
+      : ''}
     <h2 style="margin-top: 32px">Messages</h2>
     <div class="chat-window"><div class="chat">
       ${(messages ?? []).map((m) => html`<div class="bubble ${m.direction === 'in' ? 'me' : ''}">${m.body}</div>`)}

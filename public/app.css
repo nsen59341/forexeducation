@@ -112,6 +112,7 @@ input[type="text"], input[type="password"], input[type="tel"], textarea {
   border: 2px solid var(--primary); border-radius: var(--radius);
   text-decoration: none; cursor: pointer;
 }
+[hidden] { display: none !important; }
 .btn:hover { filter: brightness(0.92); }
 .btn.secondary { color: var(--primary); background: transparent; }
 .btn.secondary:hover { background: var(--tint-primary); filter: none; }

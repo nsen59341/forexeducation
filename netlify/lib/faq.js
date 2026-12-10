@@ -43,6 +43,7 @@ const THANKS = new Set('thanks thank you thx ok okay great cool fine bye goodbye
 const BOOKING = new Set('book booking appointment schedule call talk speak meet meeting slot callback'.split(' '));
 
 export const suggestions = faq.slice(0, 3).map((e) => e.question);
+export const questions = faq.map((e) => ({ question: e.question, answer: e.answer }));
 
 // Works out what the lead wants, the way a simple chatbot would. Returns { kind, text? }.
 // kinds: greeting | thanks | answer | booking | unknown

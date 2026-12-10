@@ -1,0 +1,118 @@
+import test, { beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { db } from '../netlify/lib/db.js';
+import { sessionCookie } from '../netlify/lib/session.js';
+import voice from '../netlify/functions/webhook-voice.mjs';
+import staff from '../netlify/functions/staff.mjs';
+import demoCall from '../netlify/functions/staff-demo-call.mjs';
+import { resetDb } from './helpers.mjs';
+
+process.env.VOICE_WEBHOOK_SECRET = 'voice-test-secret';
+beforeEach(resetDb);
+
+// The shape follows Bolna's published execution payload. The category name ("Booking") is chosen in Bolna's dashboard.
+const payload = (over = {}, answer = 'Yes') => ({
+  id: 'exec-1',
+  status: 'completed',
+  user_number: '+919800000031',
+  summary: 'The caller asked about the price.',
+  transcript: 'assistant: Hello\nuser: How much is it?',
+  extracted_data: { Booking: { 'Wants booking link': { objective: answer, subjective: null, status: 'completed' } } },
+  ...over,
+});
+
+const post = (body, secret = 'voice-test-secret') =>
+  voice(new Request('http://localhost:8888/webhooks/voice', { method: 'POST', headers: { 'content-type': 'application/json', ...(secret === null ? {} : { 'x-webhook-secret': secret }) }, body: JSON.stringify(body) }), {});
+
+const lead = async (phone) => (await db().from('leads').select('*').eq('phone', phone).maybeSingle()).data;
+const outOf = async (id) => (await db().from('messages').select('*').eq('lead_id', id).eq('direction', 'out')).data;
+const callsOf = async (id) => (await db().from('calls').select('*').eq('lead_id', id)).data;
+
+test('a request with a missing or wrong secret is refused and stores nothing', async () => {
+  assert.equal((await post(payload(), null)).status, 403);
+  assert.equal((await post(payload(), 'wrong-secret')).status, 403);
+  assert.equal((await post(payload(), 'voice-test-secret-and-more')).status, 403);
+  assert.equal((await db().from('leads').select('id')).data.length, 0);
+});
+
+test('with no VOICE_WEBHOOK_SECRET set, every request is refused', async () => {
+  const saved = process.env.VOICE_WEBHOOK_SECRET;
+  delete process.env.VOICE_WEBHOOK_SECRET;
+  assert.equal((await post(payload(), '')).status, 403);
+  process.env.VOICE_WEBHOOK_SECRET = saved;
+});
+
+test('a payload with another status is ignored with a success answer', async () => {
+  for (const status of ['in-progress', 'ringing', 'no-answer']) {
+    assert.equal((await post(payload({ status }))).status, 200);
+  }
+  assert.equal((await db().from('calls').select('id')).data.length, 0);
+});
+
+test('a completed call with a yes sends one link and stores the whole payload', async () => {
+  assert.equal((await post(payload())).status, 200);
+  const l = await lead('+919800000031');
+  const out = await outOf(l.id);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].reason, 'booking_link_after_yes');
+  assert.ok(out[0].body.includes(`/b/${l.token}`));
+  const [row] = await callsOf(l.id);
+  assert.equal(row.external_id, 'exec-1');
+  assert.equal(row.summary, 'The caller asked about the price.');
+  assert.deepEqual(row.raw, payload());
+});
+
+test('the same call delivered twice makes one calls row and one link', async () => {
+  await post(payload());
+  assert.equal((await post(payload())).status, 200);
+  const l = await lead('+919800000031');
+  assert.equal((await callsOf(l.id)).length, 1);
+  assert.equal((await outOf(l.id)).length, 1);
+});
+
+test('anything other than an explicit yes sends no link', async () => {
+  const cases = [
+    payload({ id: 'a' }, 'No'),
+    payload({ id: 'b' }, 'Maybe'),
+    payload({ id: 'c' }, null),
+    payload({ id: 'd', extracted_data: {} }),
+    payload({ id: 'e', extracted_data: null }),
+    payload({ id: 'f', extracted_data: { Booking: { 'Something else': { objective: 'Yes' } } } }),
+  ];
+  for (const c of cases) assert.equal((await post(c)).status, 200);
+  const l = await lead('+919800000031');
+  assert.equal((await outOf(l.id)).length, 0);
+  assert.equal((await callsOf(l.id)).length, cases.length);
+});
+
+test('a yes written by the model as free text, in any case, still counts only if it is exactly yes', async () => {
+  await post(payload({ id: 'g', extracted_data: { Booking: { 'Wants booking link': { objective: null, subjective: ' yes ' } } } }));
+  const l = await lead('+919800000031');
+  assert.equal((await outOf(l.id)).length, 1);
+  await post(payload({ id: 'h', extracted_data: { Booking: { 'Wants booking link': { objective: null, subjective: 'yes, but not now' } } } }));
+  assert.equal((await outOf(l.id)).length, 1);
+});
+
+test('a payload with no usable caller number stores nothing', async () => {
+  for (const user_number of [undefined, null, '', '+919*******10']) {
+    assert.equal((await post(payload({ id: 'n', user_number }))).status, 200);
+  }
+  assert.equal((await db().from('leads').select('id')).data.length, 0);
+  assert.equal((await db().from('calls').select('id')).data.length, 0);
+});
+
+test('a body that is not JSON is ignored', async () => {
+  const res = await voice(new Request('http://localhost:8888/webhooks/voice', { method: 'POST', headers: { 'x-webhook-secret': 'voice-test-secret' }, body: 'not json' }), {});
+  assert.equal(res.status, 200);
+});
+
+test('the summary and transcript show on lead details as plain text, and a simulated call shows the same way', async () => {
+  const cookie = sessionCookie().split(';')[0];
+  await post(payload({ transcript: 'user: <script>alert(1)</script>' }));
+  await demoCall(new Request('http://localhost:8888/staff/demo-call', { method: 'POST', headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' }, body: 'phone=%2B919800000031&link=no', redirect: 'manual' }), {});
+  const l = await lead('+919800000031');
+  const page = await (await staff(new Request(`http://localhost:8888/staff/leads/${l.id}`, { headers: { cookie } }), {})).text();
+  assert.ok(page.includes('The caller asked about the price.'));
+  assert.ok(page.includes('A simulated call took place.'));
+  assert.ok(page.includes('&lt;script&gt;') && !page.includes('<script>alert(1)'));
+});

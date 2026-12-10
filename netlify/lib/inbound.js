@@ -6,7 +6,10 @@ import { UserError } from './http.js';
 
 export const bookingLink = (lead) => `${process.env.PUBLIC_BASE_URL}/b/${lead.token}`;
 
-async function findOrCreateLead(phone) {
+// What a caller who said yes to the link is sent, for both the simulated and the real voice call.
+export const callLinkText = (lead) => `Thanks for calling Client Instants! You can pick a time for a call with our team here: ${bookingLink(lead)}`;
+
+export async function findOrCreateLead(phone) {
   const { error } = await db().from('leads').upsert({ phone }, { onConflict: 'phone', ignoreDuplicates: true });
   if (error) throw error;
   const { data, error: e2 } = await db().from('leads').select('*').eq('phone', phone).single();

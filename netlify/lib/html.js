@@ -36,7 +36,7 @@ function header(area) {
     area === 'site'
       ? html`<nav class="nav" aria-label="Main"><a class="hide-sm" href="/#how">How it works</a><a class="nav-button" href="/staff/sign-in">Staff sign in</a></nav>`
       : area === 'staff'
-        ? html`<nav class="nav" aria-label="Staff"><a href="/staff" aria-current="page">Leads</a></nav>`
+        ? html`<nav class="nav" aria-label="Staff"><a href="/staff" aria-current="page">Leads</a><a href="/staff/demo-call">Demo call</a></nav>`
         : '';
   return html`<header class="site-header"><div class="bar"><a class="brand" href="/"><span class="mark" aria-hidden="true"></span>${SITE}</a>${nav}</div></header>`;
 }
