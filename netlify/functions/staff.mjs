@@ -1,4 +1,4 @@
-import { html } from '../lib/html.js';
+import { chatLog, html } from '../lib/html.js';
 import { db } from '../lib/db.js';
 import { handle, notFound, page, redirect } from '../lib/http.js';
 import { isSignedIn } from '../lib/session.js';
@@ -72,7 +72,7 @@ async function leadDetails(id) {
       : ''}
     <h2 style="margin-top: 32px">Messages</h2>
     <div class="chat-window"><div class="chat">
-      ${(messages ?? []).map((m) => html`<div class="bubble ${m.direction === 'in' ? 'me' : ''}">${m.body}</div>`)}
+      ${chatLog(messages ?? [])}
     </div></div>`, { title: 'Lead', area: 'staff', wide: true });
 }
 

@@ -1,4 +1,4 @@
-import { html } from '../lib/html.js';
+import { chatLog, html } from '../lib/html.js';
 import { db } from '../lib/db.js';
 import { formData, handle, notFound, page, redirect } from '../lib/http.js';
 import { handleInbound } from '../lib/inbound.js';
@@ -39,7 +39,7 @@ export default handle(async (req) => {
       <div class="chat-title">WhatsApp (simulated)</div>
       <div class="chat">
         ${messages.length
-          ? messages.map((m) => html`<div class="bubble ${m.direction === 'in' ? 'me' : ''}">${m.direction === 'out' ? withLinks(m.body) : m.body}</div>`)
+          ? chatLog(messages, (m) => (m.direction === 'out' ? withLinks(m.body) : m.body))
           : html`<p class="chat-empty">Say hello, or ask a question such as "How much is the course?"</p>`}
       </div>
       <form class="chat-form" method="post" action="/sim/whatsapp">

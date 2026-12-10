@@ -1,3 +1,5 @@
+import { chatDay, clockLabel } from './time.js';
+
 // Every page is built with this helper. Interpolated values are escaped unless they came from html`` or raw().
 class Safe {
   constructor(s) {
@@ -28,6 +30,18 @@ export function html(strings, ...values) {
 }
 
 export const raw = (s) => new Safe(String(s));
+
+// The bubbles of a conversation: a day label whenever the day changes, and the time under each message.
+// Messages from the lead are on the right. `bodyOf` lets a page turn its own messages' links into links.
+export function chatLog(messages, bodyOf = (m) => m.body, now = new Date()) {
+  let day = null;
+  return messages.map((m) => {
+    const label = chatDay(m.created_at, now);
+    const chip = label === day ? '' : html`<div class="day-chip">${label}</div>`;
+    day = label;
+    return html`${chip}<div class="bubble ${m.direction === 'in' ? 'me' : ''}">${bodyOf(m)}<span class="stamp">${clockLabel(m.created_at)}</span></div>`;
+  });
+}
 
 const SITE = 'Client Instants';
 

@@ -146,6 +146,8 @@ input[type="text"], input[type="password"], input[type="tel"], textarea {
 .chat { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); min-height: 160px; }
 .bubble { max-width: 85%; padding: var(--s3); border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); white-space: pre-wrap; }
 .bubble.me { align-self: flex-end; background: var(--tint-success); border-color: transparent; }
+.bubble .stamp { display: block; margin-top: var(--s1); font-size: 14px; color: var(--muted); text-align: right; }
+.day-chip { align-self: center; padding: 2px var(--s3); border-radius: 999px; background: var(--tint-primary); color: var(--muted); font-size: 14px; }
 .chat-form { padding: var(--s4); background: var(--card); border-top: 1px solid var(--border); }
 .chat-form input { margin-bottom: var(--s3); }
 .chat-empty { margin: auto; color: var(--muted); text-align: center; }
