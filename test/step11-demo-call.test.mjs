@@ -17,7 +17,7 @@ const callsOf = async (id) => (await db().from('calls').select('*').eq('lead_id'
 
 test('the call page refuses a signed-out request, for both GET and POST', async () => {
   for (const method of ['GET', 'POST']) {
-    const r = await call(demoCall, '/staff/demo-call', { method, form: method === 'POST' ? { phone: '9800000021', link: 'yes' } : undefined });
+    const r = await call(demoCall, '/staff/demo-call', { method, form: method === 'POST' ? { phone: '9800000021', whatsapp: '9800000021', link: 'yes' } : undefined });
     assert.equal(r.status, 303);
     assert.equal(r.location, '/staff/sign-in');
   }
@@ -30,11 +30,12 @@ test('the page offers every FAQ question as a button', async () => {
   for (const e of faq) assert.ok(r.text.includes(e.question.replace(/'/g, '&#39;')), e.question);
 });
 
-test('Yes sends exactly one booking link, records the call, and the call shows on the lead', async () => {
-  const r = await asStaff({ method: 'POST', form: { phone: '9800000022', asked: `${faq[0].question}\nSomething else`, other: '1', link: 'yes' } });
+test('Yes sends exactly one link, only to the number the caller gives, and the call is recorded on that lead', async () => {
+  const r = await asStaff({ method: 'POST', form: { phone: '9800000022', whatsapp: '98000 00099', asked: `${faq[0].question}\nSomething else`, other: '1', link: 'yes' } });
   assert.equal(r.status, 303);
-  const l = await lead('+919800000022');
+  const l = await lead('+919800000099');
   assert.equal(r.location, `/staff/leads/${l.id}`);
+  assert.equal(await lead('+919800000022'), null, 'the caller\'s own number is not used');
 
   const out = (await messagesOf(l.id)).filter((m) => m.direction === 'out');
   assert.equal(out.length, 1);
@@ -50,11 +51,21 @@ test('Yes sends exactly one booking link, records the call, and the call shows o
   assert.ok(details.text.includes('Phone calls') && details.text.includes('A simulated call took place.'));
 });
 
+test('Yes without a usable WhatsApp number is refused and stores nothing', async () => {
+  for (const whatsapp of [undefined, '', 'hello']) {
+    const r = await asStaff({ method: 'POST', form: { phone: '9800000026', whatsapp, link: 'yes' } });
+    assert.equal(r.status, 400);
+  }
+  assert.equal((await db().from('leads').select('id')).data.length, 0);
+  assert.equal((await db().from('calls').select('id')).data.length, 0);
+});
+
 test('No sends nothing, but the call is still recorded', async () => {
-  const r = await asStaff({ method: 'POST', form: { phone: '9800000023', asked: faq[0].question, link: 'no' } });
+  const r = await asStaff({ method: 'POST', form: { phone: '9800000023', whatsapp: '9800000098', asked: faq[0].question, link: 'no' } });
   assert.equal(r.status, 303);
   const l = await lead('+919800000023');
   assert.equal((await messagesOf(l.id)).length, 0);
+  assert.equal(await lead('+919800000098'), null);
   assert.equal(l.needs_help, false);
   assert.equal((await callsOf(l.id)).length, 1);
 });

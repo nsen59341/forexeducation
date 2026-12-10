@@ -46,7 +46,21 @@ document.getElementById('other-question').addEventListener('click', () => {
   ask('Something else', form.dataset.handoff);
 });
 
-// Pressing Enter in the number box must not end the call, and a double tap on Yes must not send the link twice.
+// Yes does not send anything yet. The agent asks which WhatsApp number to send the link to.
+document.getElementById('yes').addEventListener('click', (e) => {
+  e.target.hidden = true;
+  document.getElementById('send-to').hidden = false;
+  form.elements.whatsapp.required = true;
+  say(form.dataset.askNumber, 'agent');
+  form.elements.whatsapp.focus();
+});
+
+// Enter in a number box must not end the call (the browser would press the first submit button, which could be Yes).
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+});
+
+// A double tap must not send the link twice.
 form.addEventListener('submit', (e) => {
   if (sent || !e.submitter) return e.preventDefault();
   sent = true;

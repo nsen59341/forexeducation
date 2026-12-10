@@ -14,13 +14,23 @@ function secretMatches(given) {
 }
 
 // Bolna nests each extraction under a category name chosen in its dashboard, so the category is not assumed.
+function extraction(extracted, name) {
+  for (const category of Object.values(extracted ?? {})) {
+    if (category?.[name]) return category[name];
+  }
+  return null;
+}
+
 // Only an explicit "yes" counts. Anything else, or no such extraction, means no link.
 function wantsLink(extracted) {
-  for (const category of Object.values(extracted ?? {})) {
-    const item = category?.['Wants booking link'];
-    if (item) return [item.objective, item.subjective].some((v) => typeof v === 'string' && v.trim().toLowerCase() === 'yes');
-  }
-  return false;
+  const item = extraction(extracted, 'Wants booking link');
+  return [item?.objective, item?.subjective].some((v) => typeof v === 'string' && v.trim().toLowerCase() === 'yes');
+}
+
+// The number the caller said the link should go to, in the same form as every other number. Null if there is none.
+function linkNumber(extracted) {
+  const said = extraction(extracted, 'WhatsApp number')?.subjective;
+  return typeof said === 'string' ? normalisePhone(said) : null;
 }
 
 // Bolna posts here when a call has finished.
@@ -31,9 +41,12 @@ export default handle(async (req) => {
   const call = await req.json().catch(() => null);
   if (!call || typeof call !== 'object' || call.status !== 'completed') return ok();
 
-  const phone = normalisePhone(call.user_number);
+  // The link goes only to the number the caller gave. That person becomes the lead, and the call is recorded on them.
+  const yes = wantsLink(call.extracted_data);
+  const givenNumber = yes ? linkNumber(call.extracted_data) : null;
+  const phone = givenNumber ?? normalisePhone(call.user_number);
   if (!phone || typeof call.id !== 'string') {
-    console.error('Voice call stored nothing: no usable caller number, execution', call.id);
+    console.error('Voice call stored nothing: no usable number, execution', call.id);
     return ok();
   }
 
@@ -43,8 +56,11 @@ export default handle(async (req) => {
   if (error?.code === '23505') return ok(); // Bolna sends the same call more than once
   if (error) throw error;
 
-  if (wantsLink(call.extracted_data)) {
+  if (givenNumber) {
     await send({ lead, text: callLinkText(lead), reason: 'booking_link_after_yes' });
+  } else if (yes) {
+    // They said yes but no usable number was captured. No link is sent, so staff must follow up.
+    await db().from('leads').update({ needs_help: true }).eq('id', lead.id);
   }
   return ok();
 });
