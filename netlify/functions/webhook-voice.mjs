@@ -58,6 +58,7 @@ export default handle(async (req) => {
   if (error?.code === '23505') return ok(); // Bolna sends the same call more than once
   if (error) throw error;
 
+  console.log('Voice call stored, execution', call.id, 'lead', lead.id, `wantsLink=${yes}`, `numberGiven=${Boolean(givenNumber)}`);
   if (givenNumber) {
     await send({ lead, text: callLinkText(lead), reason: 'booking_link_after_yes' });
   } else if (yes) {
