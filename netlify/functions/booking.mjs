@@ -6,7 +6,7 @@ import { freeSlots } from '../lib/slots.js';
 import { sendWhatsApp } from '../lib/twilio.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NOTIFY_PHONE = process.env.BOOKING_NOTIFY_PHONE ?? '987454138';
+const NOTIFY_PHONE = process.env.BOOKING_NOTIFY_PHONE ?? '9874541382';
 const TAKEN ='Sorry, that time was just taken. Please pick another time.';
 
 async function getLead(token) {
