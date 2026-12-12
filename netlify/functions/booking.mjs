@@ -3,13 +3,15 @@ import { db } from '../lib/db.js';
 import { formData, friendly, handle, notFound, page, redirect, UserError } from '../lib/http.js';
 import { dayLabel, clockLabel, fullLabel } from '../lib/time.js';
 import { freeSlots } from '../lib/slots.js';
+import { sendWhatsApp } from '../lib/twilio.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TAKEN = 'Sorry, that time was just taken. Please pick another time.';
+const NOTIFY_PHONE = process.env.BOOKING_NOTIFY_PHONE ?? '987454138';
+const TAKEN ='Sorry, that time was just taken. Please pick another time.';
 
 async function getLead(token) {
   if (!UUID.test(token ?? '')) return null;
-  const { data } = await db().from('leads').select('id, name, token').eq('token', token).maybeSingle();
+  const { data } = await db().from('leads').select('id, name, phone, token').eq('token', token).maybeSingle();
   return data;
 }
 
@@ -95,6 +97,13 @@ export default handle(async (req, context) => {
     if (!data.length) return showBooking((await getBooking(lead.id)) ?? booking);
 
     await db().from('leads').update({ name }).eq('id', lead.id);
+    if (process.env.CHANNEL === 'twilio') {
+      try {
+        await sendWhatsApp(NOTIFY_PHONE, `New call booked: ${name} (${lead.phone}) on ${fullLabel(chosen)}.`);
+      } catch (e) {
+        console.error('Booking notification failed for lead', lead.id, e?.message);
+      }
+    }
     return redirect(`/b/${lead.token}/done`);
   }
 

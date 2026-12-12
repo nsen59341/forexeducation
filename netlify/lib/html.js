@@ -43,7 +43,7 @@ export function chatLog(messages, bodyOf = (m) => m.body, now = new Date()) {
   });
 }
 
-const SITE = 'Client Instants';
+const SITE = 'XYZ Forex Education';
 
 function header(area) {
   const nav =

@@ -7,7 +7,7 @@ import { UserError } from './http.js';
 export const bookingLink = (lead) => `${process.env.PUBLIC_BASE_URL}/b/${lead.token}`;
 
 // What a caller who said yes to the link is sent, for both the simulated and the real voice call.
-export const callLinkText = (lead) => `Thanks for calling Client Instants! You can pick a time for a call with our team here: ${bookingLink(lead)}`;
+export const callLinkText = (lead) => `Thanks for calling XYZ Forex education! You can pick a time for a call with our team here: ${bookingLink(lead)}`;
 
 export async function findOrCreateLead(phone) {
   const { error } = await db().from('leads').upsert({ phone }, { onConflict: 'phone', ignoreDuplicates: true });
@@ -48,7 +48,7 @@ export async function handleInbound({ phone: rawPhone, text, externalId = null, 
 
   const link = bookingLink(lead);
   const reply = {
-    greeting: `Hi! Welcome to Client Instants. What would you like to know?\n\nYou can ask me things like:\n${suggestions.map((q) => `• ${q}`).join('\n')}`,
+    greeting: `Hi! Welcome to XYZ Forex education. What would you like to know?\n\nYou can ask me things like:\n${suggestions.map((q) => `• ${q}`).join('\n')}`,
     thanks: "You're welcome! If you have any other questions, just ask.",
     answer: `${intent.text}\n\nIs there anything else I can help you with?`,
     booking: `Sure! You can pick a time for a call with our team here: ${link}`,

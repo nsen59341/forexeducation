@@ -67,10 +67,10 @@ async function leadDetails(id) {
       ${b?.status === 'booked' || b?.status === 'confirmed' ? html`<form method="post" action="/staff/leads/${lead.id}/move"><button class="btn secondary" type="submit">Ask to move</button></form>` : ''}
     </div>
     ${calls?.length
-      ? html`<h2 style="margin-top: 32px">Phone calls</h2>
-        ${calls.map((c) => html`<div class="panel" style="margin-bottom: 12px"><div class="muted">${fullLabel(c.created_at)}</div><p>${c.summary ?? 'No summary.'}</p>${typeof c.raw?.transcript === 'string' && c.raw.transcript ? html`<div class="muted" style="white-space: pre-wrap">${c.raw.transcript}</div>` : ''}</div>`)}`
+      ? html`<h2 class="section-title">Phone calls</h2>
+        ${calls.map((c) => html`<div class="panel call-card"><div class="muted">${fullLabel(c.created_at)}</div><p>${c.summary ?? 'No summary.'}</p>${typeof c.raw?.transcript === 'string' && c.raw.transcript ? html`<div class="muted transcript">${c.raw.transcript}</div>` : ''}</div>`)}`
       : ''}
-    <h2 style="margin-top: 32px">Messages</h2>
+    <h2 class="section-title">Messages</h2>
     <div class="chat-window"><div class="chat">
       ${chatLog(messages ?? [])}
     </div></div>`, { title: 'Lead', area: 'staff', wide: true });

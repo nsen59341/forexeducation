@@ -7,43 +7,38 @@ import { send } from '../lib/channel.js';
 import { callLinkText, findOrCreateLead } from '../lib/inbound.js';
 import { normalisePhone } from '../lib/phone.js';
 
-const GREETING = 'Hello, you have reached Client Instants. How can I help you?';
-const OFFER = 'Would you like me to send you a link on WhatsApp to book a call with our team?';
-const ASK_NUMBER = 'Sure. Which WhatsApp number should I send it to?';
+// The lines the agent says. The call page reads them aloud, so they match the Bolna agent's prompt.
+const GREETING = 'Hello, you have reached Forex Educator. How can I help you?';
+const ANYTHING_ELSE = 'Is there anything else I can help you with?';
+const OFFER = 'Before you go, would you like me to send you a link on WhatsApp to book a call with our team?';
+const ASK_NUMBER = 'Which WhatsApp number should I send it to?';
 
 function callPage() {
   return page(html`
-    <h1>Simulated phone call</h1>
-    <p class="muted">A stand-in for the voice agent. Your browser speaks for the agent, and you tap what the caller asks. Turn your sound on.</p>
-    <form id="call" method="post" action="/staff/demo-call" data-greeting="${GREETING}" data-offer="${OFFER}" data-handoff="${HANDOFF}" data-ask-number="${ASK_NUMBER}">
-      <label for="phone">The caller's phone number</label>
+    <h1>Phone call demo</h1>
+    <p class="muted">The caller speaks and the agent answers out loud. Use Chrome and allow the microphone. If the microphone does not work, type what the caller says below.</p>
+    <form id="call" method="post" action="/staff/demo-call"
+      data-faq="${JSON.stringify(questions)}"
+      data-greeting="${GREETING}" data-anything-else="${ANYTHING_ELSE}" data-offer="${OFFER}" data-ask-number="${ASK_NUMBER}" data-handoff="${HANDOFF}">
+      <label for="phone">The caller's phone number (for our records)</label>
       <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off" required>
       <input type="hidden" name="asked" value="">
       <input type="hidden" name="other" value="">
+      <input type="hidden" name="link" value="no">
+      <input type="hidden" name="whatsapp" value="">
       <button class="btn" type="button" id="start">Start call</button>
 
       <div id="live" hidden>
         <div class="chat-window"><div class="chat-title">Call in progress</div><div class="chat" id="log"></div></div>
-        <h2 style="margin-top: 24px">The caller asks…</h2>
+        <p class="muted" id="listening" aria-live="polite"></p>
+        <label for="typed-input">Or type what the caller says</label>
         <div class="actions">
-          ${questions.map((q) => html`<button class="btn secondary" type="button" data-answer="${q.answer}">${q.question}</button>`)}
-          <button class="btn secondary" type="button" id="other-question">Something else</button>
-        </div>
-        <div id="offer" hidden>
-          <h2 style="margin-top: 24px">The caller says…</h2>
-          <div class="actions">
-            <button class="btn" type="button" id="yes">Yes, send the link</button>
-            <button class="btn secondary" type="submit" name="link" value="no" formnovalidate>No, thanks</button>
-          </div>
-        </div>
-        <div id="send-to" hidden>
-          <label for="whatsapp" style="margin-top: 24px">The WhatsApp number the caller gives</label>
-          <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="off">
-          <button class="btn" type="submit" name="link" value="yes">Send the link to this number</button>
+          <input id="typed-input" type="text" autocomplete="off">
+          <button class="btn secondary" type="button" id="typed-send">Send</button>
         </div>
       </div>
     </form>
-    <script src="/demo-call.js" defer></script>`, { title: 'Simulated call', area: 'staff' });
+    <script src="/demo-call.js" defer></script>`, { title: 'Phone call demo', area: 'staff' });
 }
 
 // Ends the call. The link is sent only on Yes, and only to the number the caller gave, who becomes the lead.

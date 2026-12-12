@@ -26,3 +26,8 @@
 - **Error:** every page showed "Something is not set up yet" and the log said `Missing or invalid environment variables: CHANNEL`.
 - **Cause:** `.env` had `CHANNEL=twilio`, but `netlify/lib/env.js` only accepts `sim` until Step 10 adds the Twilio channel, so the value was rejected.
 - **Fix:** set `CHANNEL=sim` in `.env` and restart `netlify dev`. Add `twilio` to `CHANNELS` in `env.js` when Step 10 is built.
+
+## The voice agent sometimes read the WhatsApp number too fast
+- **Error:** on some calls the agent said the caller's WhatsApp number in one fast run, so the caller could not follow it.
+- **Cause:** the voice agent prompt is set in the Bolna dashboard, not in this repo, and it had no rule on how to speak digits.
+- **Fix:** added a rule to the prompt's readback step: say each digit separately, with a pause after each digit and each group, on every call. Paste the updated prompt into the Bolna agent's instructions. The demo call page (`public/demo-call.js`) was not changed.
