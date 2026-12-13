@@ -149,10 +149,25 @@ async function askNumber() {
     }
     if (!answer) continue;
     show(answer, 'caller');
-    if (YES.test(answer) && !NO.test(answer)) return digits.length === 12 && digits.startsWith('91') ? `+${digits}` : digits;
+    if (YES.test(answer) && !NO.test(answer)) {
+      await askName();
+      return digits.length === 12 && digits.startsWith('91') ? `+${digits}` : digits;
+    }
     await say('Okay, let us try the number again.');
   }
   return null;
+}
+
+// Asks for the caller's name. If nothing is heard after two tries the lead is saved without a name.
+async function askName() {
+  await say(form.dataset.askName);
+  for (let tries = 0; tries < 2; tries++) {
+    const heard = await listen();
+    if (!heard) continue;
+    show(heard, 'caller');
+    form.elements.name.value = heard;
+    return;
+  }
 }
 
 // The main conversation: the caller asks, the agent answers, and it asks "anything else?" after each answer.

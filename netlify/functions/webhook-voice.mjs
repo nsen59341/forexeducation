@@ -53,6 +53,12 @@ export default handle(async (req) => {
   }
 
   const lead = await findOrCreateLead(phone);
+  // The name the caller gave. It is kept only when the lead has no name yet, so a name they typed themselves is not replaced.
+  const name = yes ? extraction(call.extracted_data, 'Customer name')?.subjective : null;
+  if (typeof name === 'string' && name.trim() && !lead.name) {
+    const { error: nameError } = await db().from('leads').update({ name: name.trim().slice(0, 100) }).eq('id', lead.id);
+    if (nameError) throw nameError;
+  }
   const summary = typeof call.summary === 'string' ? call.summary : null;
   const { error } = await db().from('calls').insert({ lead_id: lead.id, summary, raw: call, external_id: call.id });
   if (error?.code === '23505') return ok(); // Bolna sends the same call more than once
